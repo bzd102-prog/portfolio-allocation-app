@@ -21,7 +21,27 @@ h1{font-size:20px;margin:0}.sub{color:#8b95a7;font-size:13px}
 <div class="card"><div class="label">מדד הפחד · VIX</div><div class="value" id="vix">17.3</div><div class="sub" id="vixNote">רגיעה יחסית בשוק</div></div>
 <div class="card"><div class="label" style="margin-bottom:12px">מפת חום · S&P 500</div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js" async>{"dataSource":"SPX500","grouping":"sector","blockSize":"market_cap_basic","blockColor":"change","locale":"he_IL","symbolUrl":"","colorTheme":"dark","hasTopBar":false,"isDataSetEnabled":false,"isZoomEnabled":true,"hasSymbolTooltip":true,"width":"100%","height":"520"}</script></div></div>
 <div class="card" id="list"></div>
-<button class="btn">+ הוסף אחזקה</button>
+<div class="card" id="fundamental"><h2 style="margin:0 0 6px">ניתוח פונדמנטלי</h2><div class="sub">עזרה בקריאת דוחות, צעד אחר צעד</div>
+<div class="row"><div class="name">1. הכנסות וצמיחה</div><div class="meta">החברה מוכרת יותר משנה לשנה?</div></div>
+<div class="row"><div class="name">2. רווחיות</div><div class="meta">רווח גולמי, תפעולי ונקי</div></div>
+<div class="row"><div class="name">3. תזרים מזומנים</div><div class="meta">הרווח הופך למזומן אמיתי?</div></div>
+<div class="row"><div class="name">4. חוב ומאזן</div><div class="meta">כמה חוב מול ההון והמזומן</div></div>
+<div class="row"><div class="name">5. הנהלה ויתרון תחרותי</div><div class="meta">למה לקוחות נשארים?</div></div>
+<div class="row"><div class="name">6. מחיר מול ערך</div><div class="meta">המניה זולה או יקרה יחסית לרווחים</div></div></div>
+<div class="card" id="ratios"><h2 style="margin:0 0 6px">יחסים פיננסיים</h2><div class="sub">לימוד פשוט, בלי ז׳רגון</div>
+<div class="row"><div class="name">P/E · מכפיל רווח</div><div class="meta">כמה משלמים על כל שקל רווח</div></div>
+<div class="row"><div class="name">P/S · מכפיל מכירות</div><div class="meta">מחיר מול הכנסות</div></div>
+<div class="row"><div class="name">ROE · תשואה על ההון</div><div class="meta">כמה רווח מההון של הבעלים</div></div>
+<div class="row"><div class="name">ROIC</div><div class="meta">תשואה על כל ההון המושקע</div></div>
+<div class="row"><div class="name">שולי רווח</div><div class="meta">כמה נשאר מכל שקל מכירה</div></div>
+<div class="row"><div class="name">חוב / EBITDA</div><div class="meta">כמה שנים לוקח להחזיר את החוב</div></div>
+<div class="row"><div class="name">יחס שוטף</div><div class="meta">יכולת לשלם התחייבויות קרובות</div></div>
+<div class="row"><div class="name">תשואת דיבידנד</div><div class="meta">דיבידנד שנתי חלקי מחיר המניה</div></div></div>
+<nav style="position:fixed;bottom:0;right:0;left:0;background:#0d1422;border-top:1px solid #232f47;display:flex;justify-content:space-around;padding:12px 4px 20px;z-index:9">
+<a href="#" style="color:#d4af37;text-decoration:none;font-size:13px;font-weight:700">התיק</a>
+<a href="#fundamental" style="color:#aeb8c8;text-decoration:none;font-size:13px">ניתוח פונדמנטלי</a>
+<a href="#ratios" style="color:#aeb8c8;text-decoration:none;font-size:13px">יחסים פיננסיים</a>
+</nav>
 <script>
 var h=[["QQQ — נסד״ק 100",26,"#d4af37"],["קופת גמל — S&P 500",23,"#d4af37"],["מדד עולמי מנוטרל",11,"#10b981"],["SCHD — דיבידנדים",8,"#d4af37"],["מניית הבורסה",7,"#3b82f6"],["מטא / מיקרוסופט / גוגל",7,"#d4af37"],["ת״א ביטוח",6,"#3b82f6"],["ת״א 125",5,"#3b82f6"],["קרן כספית",5,"#64748b"],["כלל ביטוח",2,"#3b82f6"]];
 document.getElementById("list").innerHTML=h.map(function(x){return '<div class="row"><div><span class="dot" style="background:'+x[2]+'"></span><span class="name">'+x[0]+'</span><div class="meta">₪'+Math.round(888000*x[1]/100).toLocaleString("he-IL")+'</div></div><div class="pct">'+x[1]+'%</div></div>'}).join("");
