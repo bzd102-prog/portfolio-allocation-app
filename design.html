@@ -1,0 +1,46 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>חלוקת תיק</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;background:#0a0f1a;color:#f5f7fa;padding:20px 16px 90px;max-width:480px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}.sub{color:#8b95a7;font-size:13px}
+.card{background:linear-gradient(145deg,#151d2e,#101725);border:1px solid #232f47;border-radius:24px;padding:22px;margin-top:16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.label{color:#8b95a7;font-size:13px}.value{font-size:40px;font-weight:800;letter-spacing:-1px;margin:4px 0}
+.gold{color:#d4af37}.row{display:flex;justify-content:space-between;align-items:center;padding:14px 2px;border-bottom:1px solid #1e293d}
+.row:last-child{border:0}.name{font-weight:600}.meta{color:#8b95a7;font-size:13px}.pct{font-weight:800;font-size:18px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:8px}
+.bar{height:8px;background:#1e293d;border-radius:99px;overflow:hidden;display:flex;margin:16px 0 6px}
+.bar div{height:100%}
+.btn{position:fixed;bottom:20px;right:16px;left:16px;max-width:448px;margin:auto;background:linear-gradient(135deg,#d4af37,#b8912a);color:#111;border:0;border-radius:18px;padding:17px;font-size:17px;font-weight:800}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:#aeb8c8;font-size:13px}
+</style></head><body>
+<div class="head"><div><h1>התיק שלי</h1><div class="sub">חלוקה לפי אזורים</div></div><div class="gold" style="font-size:22px">◆</div></div>
+<div class="card"><div class="label">שווי התיק</div><div class="value">₪888,000</div><div class="sub">10 אחזקות · מעודכן היום</div>
+<div class="bar"><div style="width:64%;background:#d4af37"></div><div style="width:20%;background:#3b82f6"></div><div style="width:11%;background:#10b981"></div><div style="width:5%;background:#64748b"></div></div>
+<div class="legend"><span>ארה״ב 64%</span><span>ישראל 20%</span><span>עולמי 11%</span><span>כספית 5%</span></div></div>
+<div class="card"><div class="label">מדד הפחד · VIX</div><div class="value" id="vix">17.3</div><div class="sub" id="vixNote">רגיעה יחסית בשוק</div></div>
+<div class="card"><div class="label" style="margin-bottom:12px">מפת חום · S&P 500</div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js" async>{"dataSource":"SPX500","grouping":"sector","blockSize":"market_cap_basic","blockColor":"change","locale":"he_IL","symbolUrl":"","colorTheme":"dark","hasTopBar":false,"isDataSetEnabled":false,"isZoomEnabled":true,"hasSymbolTooltip":true,"width":"100%","height":"520"}</script></div></div>
+<div class="card" id="list"></div>
+<button class="btn">+ הוסף אחזקה</button>
+<script>
+var h=[["QQQ — נסד״ק 100",26,"#d4af37"],["קופת גמל — S&P 500",23,"#d4af37"],["מדד עולמי מנוטרל",11,"#10b981"],["SCHD — דיבידנדים",8,"#d4af37"],["מניית הבורסה",7,"#3b82f6"],["מטא / מיקרוסופט / גוגל",7,"#d4af37"],["ת״א ביטוח",6,"#3b82f6"],["ת״א 125",5,"#3b82f6"],["קרן כספית",5,"#64748b"],["כלל ביטוח",2,"#3b82f6"]];
+document.getElementById("list").innerHTML=h.map(function(x){return '<div class="row"><div><span class="dot" style="background:'+x[2]+'"></span><span class="name">'+x[0]+'</span><div class="meta">₪'+Math.round(888000*x[1]/100).toLocaleString("he-IL")+'</div></div><div class="pct">'+x[1]+'%</div></div>'}).join("");
+var tickers=[["QQQ","QQQ"],["SCHD","SCHD"],["MSFT","מיקרוסופט"],["META","מטא"],["GOOGL","גוגל"],["^VIX","VIX"]];
+function tile(name,price,chg){var c=chg>=0?"#14532d":"#7f1d1d";return '<div style="background:'+c+';border-radius:16px;padding:14px"><div style="font-weight:800">'+name+'</div><div style="font-size:20px;font-weight:800">$'+price.toFixed(2)+'</div><div>'+(chg>=0?"+":"")+chg.toFixed(2)+'%</div></div>'}
+async function loadLive(){
+  var out=[];
+  for(var i=0;i<tickers.length;i++){
+    try{
+      var r=await fetch("https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(tickers[i][0])+"?range=1d&interval=5m");
+      var j=await r.json(); var m=j.chart.result[0].meta;
+      var price=m.regularMarketPrice, prev=m.chartPreviousClose||m.previousClose;
+      var chg=(price/prev-1)*100;
+      if(tickers[i][0]==="^VIX"){document.getElementById("vix").textContent=price.toFixed(1);document.getElementById("vixNote").textContent=(price<20?"רגיעה יחסית בשוק":price<30?"מתח בשוק":"פחד גבוה בשוק")+" · "+(chg>=0?"+":"")+chg.toFixed(1)+"% היום";}
+      else out.push(tile(tickers[i][1],price,chg));
+    }catch(e){}
+  }
+  if(out.length) document.getElementById("heat").innerHTML=out.join("");
+  else document.getElementById("heat").innerHTML=tile("QQQ",675.9,-0.3)+tile("SCHD",34.2,-0.1)+tile("MSFT",0,0)+tile("META",0,0);
+}
+loadLive(); setInterval(loadLive,60000);
+</script></body></html>
