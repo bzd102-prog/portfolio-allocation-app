@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-standalone="1">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0b3d33" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="חלוקת תיק" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='38' fill='none' stroke='%230f766e' stroke-width='20' stroke-dasharray='150 90'/%3E%3Ccircle cx='50' cy='50' r='38' fill='none' stroke='%23d97706' stroke-width='20' stroke-dasharray='60 180' stroke-dashoffset='-150'/%3E%3C/svg%3E" />
+<title>חלוקת תיק השקעות</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f4f6f5; --card:#ffffff; --ink:#14201d; --muted:#5b6b66;
+    --line:#dde5e1; --brand:#0b3d33; --brand2:#0f766e; --accent:#d97706;
+    --good:#15803d; --bad:#b91c1c; --warn:#b45309;
+    --chip:#eef4f1; --input:#fbfcfc; --shadow:0 1px 3px rgba(11,61,51,.08),0 8px 24px rgba(11,61,51,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1210; --card:#151d1a; --ink:#e8efec; --muted:#9db0a8;
+      --line:#26332e; --brand:#0e4a3e; --brand2:#2dd4bf; --accent:#f59e0b;
+      --good:#4ade80; --bad:#f87171; --warn:#fbbf24;
+      --chip:#1c2823; --input:#101714; --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55; padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:18px 16px 8px}
+  h1{font-size:1.55rem;margin:0 0 4px;letter-spacing:-.01em}
+  h2{font-size:1.12rem;margin:0 0 6px}
+  h3{font-size:1rem;margin:0 0 4px}
+  p{margin:0 0 10px}
+  .sub{color:var(--muted);font-size:.95rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+  button,input,select{font:inherit;color:inherit}
+  button{min-height:40px;cursor:pointer}
+  input,select{min-height:40px;background:var(--input);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+  input:focus,select:focus{outline:2px solid var(--brand2);outline-offset:1px}
+  label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:4px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:1px solid var(--line);background:var(--chip);border-radius:12px;
+    padding:10px 16px;font-weight:600;text-decoration:none;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--brand2);border-color:var(--brand2);color:#fff}
+  @media (prefers-color-scheme: dark){.btn-primary{color:#06231e}}
+  .btn-ghost{background:transparent}
+  .btn-danger{background:transparent;border-color:transparent;color:var(--bad);padding:8px 10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+  .num{direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+
+  /* Download hero */
+  .hero{
+    background:linear-gradient(135deg,var(--brand) 0%,#0f766e 130%);
+    color:#eafff8;border:none;border-radius:22px;padding:22px 20px;margin-top:6px;
+  }
+  .hero h1{color:#fff}
+  .hero .sub{color:#bfe6da}
+  .hero .btn-primary{background:#f59e0b;border-color:#f59e0b;color:#231300;font-size:1.05rem;padding:13px 22px;border-radius:14px}
+  .hero .btn-ghost{color:#eafff8;border-color:rgba(255,255,255,.4)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .step{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px;font-size:.88rem}
+  .step b{display:block;font-size:1rem;margin-bottom:2px}
+  @media (max-width:620px){.steps{grid-template-columns:1fr}}
+
+  /* Summary */
+  .summary{display:grid;grid-template-columns:210px 1fr;gap:20px;align-items:center}
+  @media (max-width:620px){.summary{grid-template-columns:1fr;justify-items:center;text-align:center}}
+  .donut-box{position:relative;width:200px;height:200px}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+  .donut-center .big{font-size:2rem;font-weight:800;line-height:1.1}
+  .donut-center .small{color:var(--muted);font-size:.85rem}
+  .legend{display:flex;flex-direction:column;gap:7px;width:100%}
+  .legend-item{display:flex;align-items:center;gap:9px;font-size:.95rem}
+  .dot{width:13px;height:13px;border-radius:4px;flex:none}
+  .legend-item .pct{margin-inline-start:auto;font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  @media (max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--chip);border-radius:14px;padding:12px;text-align:center}
+  .stat .v{font-size:1.25rem;font-weight:800}
+  .stat .k{font-size:.8rem;color:var(--muted)}
+  .status-ok{color:var(--good);font-weight:700}
+  .status-bad{color:var(--bad);font-weight:700}
+  .banner{background:var(--chip);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:.92rem;margin-bottom:14px}
+
+  /* Holdings */
+  .holding{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--input)}
+  .holding-grid{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:10px}
+  .holding-grid2{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;margin-top:10px;align-items:end}
+  @media (max-width:620px){
+    .holding-grid{grid-template-columns:1fr 1fr}
+    .holding-grid .name-cell{grid-column:1/-1}
+    .holding-grid2{grid-template-columns:1fr 1fr}
+  }
+  input[type=range]{padding:0;border:none;background:transparent;accent-color:var(--brand2);min-height:32px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 14px;font-size:.9rem;font-weight:600;min-height:38px}
+
+  /* Target models */
+  .models{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+  @media (max-width:720px){.models{grid-template-columns:1fr}}
+  .model{text-align:start;border:2px solid var(--line);background:var(--input);border-radius:16px;padding:14px;width:100%}
+  .model.active{border-color:var(--brand2);background:var(--chip)}
+  .model .mix{font-size:.88rem;color:var(--muted);margin-top:4px}
+  .model .tag{display:inline-block;font-size:.75rem;font-weight:700;background:var(--brand2);color:#fff;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+  @media (prefers-color-scheme: dark){.model .tag{color:#06231e}}
+  .target-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  @media (max-width:620px){.target-grid{grid-template-columns:repeat(2,1fr)}}
+
+  /* Gap bars */
+  .gap{padding:11px 0;border-bottom:1px solid var(--line)}
+  .gap:last-child{border-bottom:none}
+  .gap-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .gap-head .vals{margin-inline-start:auto;font-size:.9rem;color:var(--muted)}
+  .badge{font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 10px}
+  .badge-under{background:rgba(21,128,61,.13);color:var(--good)}
+  .badge-over{background:rgba(185,28,28,.11);color:var(--bad)}
+  .badge-ok{background:var(--chip);color:var(--muted)}
+  .bar-track{position:relative;height:12px;background:var(--chip);border-radius:999px;margin-top:8px;overflow:visible}
+  .bar-fill{position:absolute;inset-inline-start:0;top:0;height:100%;border-radius:999px;transition:width .35s ease}
+  .bar-target{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;opacity:.75}
+  .bar-note{font-size:.78rem;color:var(--muted);margin-top:5px}
+
+  /* Planner + lists */
+  .planner-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:620px){.planner-grid{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:8px}
+  th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:start}
+  th{color:var(--muted);font-size:.82rem;font-weight:600}
+  td.amount{font-weight:700;white-space:nowrap}
+  ul.tips{margin:6px 0;padding-inline-start:20px}
+  ul.tips li{margin-bottom:9px}
+  .tip-dynamic{border-inline-start:3px solid var(--accent);padding-inline-start:12px;margin:10px 0}
+  .disclaimer{color:var(--muted);font-size:.85rem;text-align:center;padding:14px 10px 4px}
+  .hidden{display:none !important}
+
+  /* Sticky bottom bar */
+  .bottombar{
+    position:fixed;inset-inline:0;bottom:0;z-index:20;
+    background:var(--card);border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .bottombar-inner{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .bottombar .total{font-weight:800;font-size:1.05rem}
+  .bottombar .hint{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Download / standalone -->
+  <section class="card hero" id="heroCard">
+    <h1>חלוקת תיק ההשקעות שלך, באפליקציה עצמאית</h1>
+    <p class="sub" id="heroSub">אפליקציה אישית למסך הבית של האייפון. הנתונים שתזין נשמרים רק בטלפון שלך, לא בשרת ולא אצל אף אחד אחר.</p>
+    <div class="row">
+      <button class="btn btn-primary" id="downloadBtn" type="button">⬇ הורד את האפליקציה לטלפון</button>
+      <button class="btn btn-ghost" id="shareHintBtn" type="button">איך שומרים למסך הבית?</button>
+    </div>
+    <div class="steps" id="installSteps">
+      <div class="step"><b>1. פותחים בספארי</b>מעתיקים את הקישור מוואטסאפ ומדביקים אותו בספארי.</div>
+      <div class="step"><b>2. שיתוף</b>בספארי לוחצים על סמל השיתוף למטה, הריבוע עם החץ למעלה.</div>
+      <div class="step"><b>3. מסך הבית</b>גוללים ובוחרים ״הוסף למסך הבית״, ואז ״הוסף״. מעכשיו פותחים רק מהאייקון במסך הבית, ושם מזינים או מייבאים את התיק.</div>
+    </div>
+    <p class="sub" id="heroNote" style="margin:14px 0 0;font-size:.88rem">חשוב: קודם מוסיפים למסך הבית ופותחים מהאייקון, ורק אז מזינים או מייבאים גיבוי. ככה הנתונים נשמרים באפליקציה שעל מסך הבית.</p>
+  </section>
+
+  <!-- Summary -->
+  <section class="card" aria-label="תמונת מצב">
+    <h2>איפה התיק עומד</h2>
+    <p class="sub">החלוקה הנוכחית לפי אזורים, מתוך האחזקות שהזנת למטה.</p>
+    <div class="banner" id="exampleBanner">
+      זו <b>דוגמה לעריכה</b> — לא התיק שלך. החלף את השורות באחזקות האמיתיות, או
+      <button class="btn btn-ghost" id="clearExampleBtn" type="button" style="min-height:32px;padding:4px 10px">נקה והתחל מאפס</button>
+    </div>
+    <div class="summary">
+      <div class="donut-box">
+        <svg id="donut" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="גרף חלוקת התיק"></svg>
+        <div class="donut-center">
+          <div class="big num" id="donutTotal">0%</div>
+          <div class="small" id="donutStatus">סך הכול</div>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v num" id="statHoldings">0</div><div class="k">אחזקות בתיק</div></div>
+      <div class="stat"><div class="v num" id="statFee">—</div><div class="k">דמי ניהול ממוצעים משוקללים</div></div>
+      <div class="stat"><div class="v num" id="statHedged">0%</div><div class="k">מנוטרל מט״ח</div></div>
+      <div class="stat"><div class="v num" id="statLargest">—</div><div class="k">האזור הגדול ביותר</div></div>
+    </div>
+  </section>
+
+  <!-- Holdings -->
+  <section class="card" aria-label="האחזקות שלי">
+    <div class="row">
+      <div>
+        <h2>האחזקות שלי</h2>
+        <p class="sub" style="margin:0">לכל אחזקה: שם, אזור, ואחוז מהתיק. המטרה — להגיע בדיוק ל־<span class="num">100%</span>.</p>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="normalizeBtn" type="button">נרמל ל־100%</button>
+    </div>
+    <div class="chips" id="quickAdd"></div>
+    <div id="holdingsList" style="margin-top:14px"></div>
+    <button class="btn btn-primary" id="addHoldingBtn" type="button">+ הוסף אחזקה</button>
+    <p class="sub" style="margin-top:12px;font-size:.88rem">טיפ: קרן מדד עולמי כבר כוללת בתוכה את ארה״ב, אירופה והשווקים המתפתחים — לא צריך להוסיף אותן שוב בנפרד, אחרת נוצר ״סלט״ וחשיפה כפולה.</p>
+  </section>
+
+  <!-- Target -->
+  <section class="card" aria-label="תמהיל יעד">
+    <h2>לאן מכוונים? תמהיל יעד</h2>
+    <p class="sub">בחר תמהיל מוכן או בנה אחד משלך. ההשוואה למטה תראה איפה אתה מול היעד.</p>
+    <div class="models" id="models"></div>
+    <h3>התמהיל שלי (אפשר לערוך)</h3>
+    <div class="target-grid" id="targetGrid"></div>
+    <p style="margin-top:10px">סך היעד: <b class="num" id="targetTotal">100%</b> <span id="targetStatus"></span></p>
+  </section>
+
+  <!-- Gap -->
+  <section class="card" aria-label="פערים מול היעד">
+    <h2>איפה אתה מול היעד</h2>
+    <p class="sub">הפס הצבעוני = החלוקה הנוכחית. הקו השחור = היעד. ״חסר״ זה אזור שכדאי לכוון אליו הפקדות חדשות.</p>
+    <div id="gapList"></div>
+  </section>
+
+  <!-- Deposit planner -->
+  <section class="card" aria-label="מתכנן הפקדות">
+    <h2>מתכנן הפקדה: לאן הולך הכסף החדש?</h2>
+    <p class="sub">במקום למכור (ולשלם מס), מאזנים עם הפקדות חדשות לאזורים שחסרים. הזן שווי תיק והפקדה — וקבל חלוקה מדויקת.</p>
+    <div class="planner-grid">
+      <div>
+        <label for="portfolioValue">שווי התיק היום (₪)</label>
+        <input id="portfolioValue" type="number" inputmode="decimal" min="0" placeholder="למשל 250000" />
+      </div>
+      <div>
+        <label for="depositAmount">הפקדה חדשה (₪)</label>
+        <input id="depositAmount" type="number" inputmode="decimal" min="0" placeholder="למשל 10000" />
+      </div>
+    </div>
+    <div id="plannerResult" style="margin-top:14px"></div>
+  </section>
+
+  <!-- Recommendations -->
+  <section class="card" aria-label="המלצות פיזור">
+    <h2>המלצות לפיזור נכון</h2>
+    <div id="dynamicTips"></div>
+    <ul class="tips">
+      <li><b>פשטות מנצחת סלט.</b> קרן מדד עולמי אחת נותנת חשיפה לכל העולם — מפותחים ומתפתחים — בלי לנהל חמש קרנות במקביל. בישראל, למשל, Invesco FTSE All-World (מספר נייר <span class="num">1209220</span>) נסחרת בתל אביב בדמי ניהול של <span class="num">0.15%</span>.</li>
+      <li><b>דמי ניהול הם התשואה הבטוחה היחידה — במינוס.</b> כל עשירית אחוז שנחסכת נשארת אצלך כל שנה, בריבית דריבית. לקרן עולמית אחת, <span class="num">0.15%</span> הוא מחיר הוגן; מעל <span class="num">0.3%</span> כבר כדאי לשאול למה.</li>
+      <li><b>בלי גידור מט״ח, בדרך כלל.</b> קרן מנוטרלת מבטלת את תנועת המטבע אבל משלמת על כך עלות נסתרת. דווקא החשיפה למטבע זר מגינה עליך אם השקל נחלש — התיק שווה אז יותר בשקלים.</li>
+      <li><b>זהירות מהטיית בית.</b> ישראל היא שוק קטן בעולם. משקל גבוה מדי בה מרכז סיכון במדינה אחת — גם אם היא הבית.</li>
+      <li><b>מאזנים בהפקדות, לא במכירות.</b> מכירה גוררת מס רווחי הון. כוון כסף חדש לאזורים שחסרים, והתיק יתקרב ליעד בלי אירוע מס.</li>
+      <li><b>לא רודפים אחרי ביצועים.</b> האזור שעלה הכי הרבה השנה הוא לא בהכרח זה שיעלה בשנה הבאה. התמהיל נקבע מראש — ומחזיקים בו גם כשלא נוח.</li>
+    </ul>
+  </section>
+
+  <!-- Backup -->
+  <section class="card" aria-label="גיבוי ונתונים">
+    <h2>הנתונים שלך</h2>
+    <p class="sub" id="dataNote">בגרסה שעל הטלפון הנתונים נשמרים במכשיר בלבד. מומלץ מדי פעם לגבות לקובץ.</p>
+    <div class="row">
+      <button class="btn" id="exportBtn" type="button">גבה לקובץ</button>
+      <label class="btn" for="importFile" style="margin:0">שחזר מגיבוי</label>
+      <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
+      <button class="btn btn-danger" id="resetBtn" type="button">אפס הכול</button>
+    </div>
+  </section>
+
+  <p class="disclaimer">האפליקציה היא כלי חינוכי לארגון התיק ואינה ייעוץ השקעות או המלצה אישית. לפני החלטות השקעה כדאי להתייעץ עם בעל רישיון.</p>
+</div>
+
+<div class="bottombar">
+  <div class="bottombar-inner">
+    <div>
+      <div class="total">סך הכול: <span class="num" id="barTotal">0%</span></div>
+      <div class="hint" id="barHint">מתוך 100%</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-primary" id="downloadBtn2" type="button">⬇ הורד לטלפון</button>
+  </div>
+</div>
+
+<script id="embedded-state" type="application/json"></script>
+<script>
+(function(){
+  "use strict";
+
+  var REGIONS = [
+    {id:"world",  name:"מדד עולמי (הכול)", color:"#0f766e"},
+    {id:"us",     name:"ארה״ב",            color:"#3b5bdb"},
+    {id:"israel", name:"ישראל",            color:"#d97706"},
+    {id:"europe", name:"אירופה",           color:"#7c3aed"},
+    {id:"em",     name:"שווקים מתפתחים",   color:"#e11d63"},
+    {id:"dev",    name:"מפותחים אחרים",    color:"#64748b"},
+    {id:"bonds",  name:"אג״ח ומזומן",      color:"#94a3b8"},
+    {id:"other",  name:"אחר",              color:"#a16207"}
+  ];
+  function regionById(id){ for(var i=0;i<REGIONS.length;i++) if(REGIONS[i].id===id) return REGIONS[i]; return REGIONS[7]; }
+
+  var MODELS = [
+    {id:"simple", tag:"הכי פשוט", name:"קרן עולמית אחת",
+     desc:"כל העולם בקרן אחת, בלי סלט. בערך שלושה חמישיות ממנה ארה״ב, לפי שווי שוק.",
+     target:{world:100}},
+    {id:"mix502030", tag:"התמהיל שסגרנו", name:"50 / 20 / 30",
+     desc:"חצי ארה״ב, חמישית ישראל, והשאר אירופה ומתפתחים. שליטה מלאה במשקלים.",
+     target:{us:50, israel:20, europe:20, em:10}},
+    {id:"global", tag:"פיזור מורחב", name:"עולמי עם הטיה קלה הביתה",
+     desc:"דוגמה לפיזור רחב עם משקל קטן לישראל ובלי ריכוז יתר באזור אחד.",
+     target:{us:55, europe:15, em:12, dev:10, israel:8}}
+  ];
+
+  var QUICK_ADD = [
+    {label:"+ קרן מדד עולמי", name:"קרן מדד עולמי", region:"world", fee:0.15},
+    {label:"+ ארה״ב (S&P / Nasdaq)", name:"מדד ארה״ב", region:"us", fee:""},
+    {label:"+ ישראל", name:"מדד ישראל", region:"israel", fee:""},
+    {label:"+ אירופה", name:"מדד אירופה", region:"europe", fee:""},
+    {label:"+ שווקים מתפתחים", name:"שווקים מתפתחים", region:"em", fee:""},
+    {label:"+ אג״ח / מזומן", name:"אג״ח ומזומן", region:"bonds", fee:""}
+  ];
+
+  var STANDALONE = document.documentElement.getAttribute("data-standalone")==="1" || location.protocol==="file:";
+  var STORAGE_KEY = "tik-allocation-v1";
+
+  function exampleState(){
+    return {
+      isExample:true,
+      modelId:"simple",
+      holdings:[
+        {name:"קרן מדד עולמי (דוגמה)", region:"world", pct:60, fee:0.15, hedged:"no"},
+        {name:"מדד ארה״ב (דוגמה)", region:"us", pct:20, fee:"", hedged:"no"},
+        {name:"מדד ישראל (דוגמה)", region:"israel", pct:20, fee:"", hedged:"no"}
+      ],
+      target:{world:100, us:0, israel:0, europe:0, em:0, dev:0, bonds:0, other:0},
+      portfolioValue:"", depositAmount:""
+    };
+  }
+
+  function emptyTarget(){ var t={}; REGIONS.forEach(function(r){t[r.id]=0;}); return t; }
+
+  function loadState(){
+    // 1) State embedded by the download (what the user typed before downloading)
+    try{
+      var embedded = document.getElementById("embedded-state").textContent.trim();
+      if(embedded){ var s = JSON.parse(embedded); if(s && s.holdings) return normalizeState(s); }
+    }catch(e){}
+    // 2) On the phone (standalone file): what was saved on this device
+    if(STANDALONE){
+      try{
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if(raw){ var s2 = JSON.parse(raw); if(s2 && s2.holdings) return normalizeState(s2); }
+      }catch(e){}
+    }
+    return exampleState();
+  }
+
+  function normalizeState(s){
+    var t = emptyTarget();
+    if(s.target) REGIONS.forEach(function(r){ t[r.id] = num(s.target[r.id]); });
+    return {
+      isExample: !!s.isExample,
+      modelId: s.modelId || "custom",
+      holdings: (s.holdings||[]).map(function(h){
+        return {name:String(h.name||""), region:regionById(h.region).id, pct:num(h.pct),
+                fee:(h.fee===""||h.fee==null?"":num(h.fee)), hedged:(h.hedged==="yes"?"yes":"no")};
+      }),
+      target:t,
+      portfolioValue: s.portfolioValue==null?"":s.portfolioValue,
+      depositAmount: s.depositAmount==null?"":s.depositAmount
+    };
+  }
+
+  function num(v){ var n = parseFloat(v); return isNaN(n)?0:n; }
+  function fmtPct(v){ return (Math.round(v*10)/10).toString().replace(/\.0$/,"") + "%"; }
+  function fmtMoney(v){ return "₪" + Math.round(v).toLocaleString("he-IL"); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+  var state = loadState();
+
+  function save(){
+    if(!STANDALONE) return; // hosted preview keeps edits in memory only
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function totals(){
+    var byRegion = emptyTarget(), total = 0, feeSum = 0, feeBase = 0, hedged = 0;
+    state.holdings.forEach(function(h){
+      var p = num(h.pct); total += p; byRegion[h.region] += p;
+      if(h.fee!=="" && p>0){ feeSum += p*num(h.fee); feeBase += p; }
+      if(h.hedged==="yes") hedged += p;
+    });
+    return {byRegion:byRegion, total:total,
+            avgFee: feeBase>0 ? feeSum/feeBase : null,
+            hedgedShare: total>0 ? hedged/total*100 : 0};
+  }
+  function targetTotal(){ var s=0; REGIONS.forEach(function(r){s+=num(state.target[r.id]);}); return s; }
+
+  /* ---------- Rendering ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+
+  function renderDonut(t){
+    var svg = $("donut"), cx=100, cy=100, r=78, sw=30, C=2*Math.PI*r;
+    var html = '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--chip)" stroke-width="'+sw+'"/>';
+    var offset = 0;
+    REGIONS.forEach(function(reg){
+      var v = t.byRegion[reg.id];
+      if(v<=0 || t.total<=0) return;
+      var frac = v/t.total, len = frac*C;
+      html += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+reg.color+'" stroke-width="'+sw+'"'
+            + ' stroke-dasharray="'+Math.max(len-2,0)+' '+(C-len+2)+'"'
+            + ' stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 '+cx+' '+cy+')"/>';
+      offset += len;
+    });
+    svg.innerHTML = html;
+    $("donutTotal").textContent = fmtPct(t.total);
+    var ok = Math.abs(t.total-100) < 0.05;
+    $("donutStatus").innerHTML = t.total===0 ? "עוד לא הוזנו אחזקות"
+      : ok ? '<span class="status-ok">בדיוק 100% ✓</span>'
+      : t.total<100 ? '<span class="status-bad">חסרים '+fmtPct(100-t.total)+'</span>'
+      : '<span class="status-bad">עודף של '+fmtPct(t.total-100)+'</span>';
+    $("barTotal").textContent = fmtPct(t.total);
+    $("barHint").textContent = ok ? "התיק מלא ✓" : (t.total<100 ? "חסרים "+fmtPct(100-t.total)+" ל־100%" : "עודף של "+fmtPct(t.total-100));
+  }
+
+  function renderLegend(t){
+    var rows = REGIONS.filter(function(r){return t.byRegion[r.id]>0;});
+    if(!rows.length){ $("legend").innerHTML = '<p class="sub">אין עדיין אחזקות. הוסף שורה למטה או בחר מהכפתורים המהירים.</p>'; return; }
+    $("legend").innerHTML = rows.map(function(r){
+      return '<div class="legend-item"><span class="dot" style="background:'+r.color+'"></span>'
+           + esc(r.name) + '<span class="pct num">'+fmtPct(t.byRegion[r.id])+'</span></div>';
+    }).join("");
+  }
+
+  function renderStats(t){
+    $("statHoldings").textContent = state.holdings.length;
+    $("statFee").textContent = t.avgFee==null ? "—" : (Math.round(t.avgFee*100)/100)+"%";
+    $("statHedged").textContent = fmtPct(t.hedgedShare);
+    var best=null, bestV=0;
+    REGIONS.forEach(function(r){ if(t.byRegion[r.id]>bestV){bestV=t.byRegion[r.id]; best=r;} });
+    $("statLargest").textContent = best ? best.name.split(" ")[0]+" "+fmtPct(bestV) : "—";
+    $("exampleBanner").classList.toggle("hidden", !state.isExample);
+  }
+
+  function renderHoldings(){
+    var list = $("holdingsList");
+    if(!state.holdings.length){
+      list.innerHTML = '<p class="sub">התיק ריק כרגע. הוסף את האחזקה הראשונה שלך.</p>';
+      return;
+    }
+    list.innerHTML = state.holdings.map(function(h,i){
+      var options = REGIONS.map(function(r){
+        return '<option value="'+r.id+'"'+(r.id===h.region?" selected":"")+'>'+esc(r.name)+'</option>';
+      }).join("");
+      return '<div class="holding" data-i="'+i+'">'
+        + '<div class="holding-grid">'
+        +   '<div class="name-cell"><label>שם האחזקה</label><input data-f="name" type="text" aria-label="שם האחזקה" value="'+esc(h.name)+'" placeholder="למשל: Invesco FTSE All-World" /></div>'
+        +   '<div><label>אזור</label><select data-f="region" aria-label="אזור">'+options+'</select></div>'
+        +   '<div><label>אחוז מהתיק</label><input data-f="pct" type="number" aria-label="אחוז מהתיק" inputmode="decimal" min="0" max="100" step="0.5" value="'+h.pct+'" /></div>'
+        + '</div>'
+        + '<div class="holding-grid2">'
+        +   '<div><label>דמי ניהול % (לא חובה)</label><input data-f="fee" type="number" aria-label="דמי ניהול באחוזים" inputmode="decimal" min="0" step="0.01" value="'+h.fee+'" placeholder="0.15" /></div>'
+        +   '<div><label>מט״ח</label><select data-f="hedged" aria-label="גידור מטבע">'
+        +     '<option value="no"'+(h.hedged==="no"?" selected":"")+'>לא מגודרת</option>'
+        +     '<option value="yes"'+(h.hedged==="yes"?" selected":"")+'>מנוטרלת מט״ח</option>'
+        +   '</select></div>'
+        +   '<button class="btn btn-danger" data-del="'+i+'" type="button" aria-label="מחק אחזקה">מחק</button>'
+        + '</div>'
+        + '<input data-f="range" type="range" min="0" max="100" step="0.5" value="'+h.pct+'" aria-label="אחוז מהתיק" />'
+        + '</div>';
+    }).join("");
+  }
+
+  function renderModels(){
+    $("models").innerHTML = MODELS.map(function(m){
+      var mix = Object.keys(m.target).map(function(k){
+        return regionById(k).name.split(" (")[0]+" "+m.target[k]+"%";
+      }).join(" · ");
+      return '<button type="button" class="model'+(state.modelId===m.id?" active":"")+'" data-model="'+m.id+'">'
+        + '<span class="tag">'+esc(m.tag)+'</span><h3>'+esc(m.name)+'</h3>'
+        + '<div>'+esc(m.desc)+'</div><div class="mix num">'+esc(mix)+'</div></button>';
+    }).join("");
+  }
+
+  function renderTarget(){
+    $("targetGrid").innerHTML = REGIONS.map(function(r){
+      return '<div><label><span class="dot" style="background:'+r.color+';display:inline-block;vertical-align:-2px;margin-inline-end:5px"></span>'+esc(r.name)+'</label>'
+        + '<input data-target="'+r.id+'" type="number" aria-label="יעד '+esc(r.name)+' באחוזים" inputmode="decimal" min="0" max="100" step="1" value="'+state.target[r.id]+'" /></div>';
+    }).join("");
+    var tt = targetTotal();
+    $("targetTotal").textContent = fmtPct(tt);
+    $("targetStatus").innerHTML = Math.abs(tt-100)<0.05
+      ? '<span class="status-ok">✓</span>'
+      : '<span class="status-bad">צריך להגיע ל־100%</span>';
+  }
+
+  function renderGaps(t){
+    var relevant = REGIONS.filter(function(r){ return t.byRegion[r.id]>0 || num(state.target[r.id])>0; });
+    if(!relevant.length){ $("gapList").innerHTML = '<p class="sub">הזן אחזקות ובחר תמהיל יעד כדי לראות את הפערים.</p>'; return; }
+    $("gapList").innerHTML = relevant.map(function(r){
+      var cur = t.byRegion[r.id], tgt = num(state.target[r.id]), diff = cur - tgt;
+      var badge = Math.abs(diff)<1 ? '<span class="badge badge-ok">על היעד ✓</span>'
+        : diff<0 ? '<span class="badge badge-under">חסר '+fmtPct(-diff)+'</span>'
+        : '<span class="badge badge-over">עודף '+fmtPct(diff)+'</span>';
+      var scale = Math.max(cur, tgt, 10);
+      return '<div class="gap">'
+        + '<div class="gap-head"><span class="dot" style="background:'+r.color+'"></span><b>'+esc(r.name)+'</b>'+badge
+        + '<span class="vals num">עכשיו '+fmtPct(cur)+' · יעד '+fmtPct(tgt)+'</span></div>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:'+(cur/scale*100)+'%;background:'+r.color+'"></div>'
+        + '<div class="bar-target" style="inset-inline-start:calc('+(tgt/scale*100)+'% - 1px)"></div></div>'
+        + '</div>';
+    }).join("");
+  }
+
+  function renderPlanner(t){
+    var box = $("plannerResult");
+    var V = num(state.portfolioValue), D = num(state.depositAmount);
+    var under = REGIONS.map(function(r){
+      return {r:r, gap:num(state.target[r.id]) - t.byRegion[r.id]};
+    }).filter(function(x){return x.gap>0.5;}).sort(function(a,b){return b.gap-a.gap;});
+
+    if(D<=0){
+      box.innerHTML = under.length
+        ? '<p>לפי הפערים, ההפקדה הבאה כדאי שתלך קודם ל<b>'+esc(under[0].r.name)+'</b> (חסר '+fmtPct(under[0].gap)+'). הזן סכום הפקדה כדי לקבל חלוקה מדויקת.</p>'
+        : '<p>התיק על היעד. הפקדה חדשה אפשר לחלק לפי תמהיל היעד עצמו.</p>';
+      return;
+    }
+    if(V<=0){
+      box.innerHTML = '<p>כדי לחשב סכומים מדויקים צריך גם את שווי התיק היום. בינתיים, סדר העדיפויות להפקדה של <b>'+fmtMoney(D)+'</b>:</p>'
+        + (under.length
+            ? '<ul class="tips">'+under.map(function(x){return '<li><b>'+esc(x.r.name)+'</b> — חסר '+fmtPct(x.gap)+' מהיעד</li>';}).join("")+'</ul>'
+            : '<p>אין אזור בחסר — חלק לפי תמהיל היעד.</p>');
+      return;
+    }
+    // Allocate new money only, proportionally to each region's shortfall vs target on the enlarged portfolio.
+    var future = V + D, needs = [], needSum = 0;
+    REGIONS.forEach(function(r){
+      var curAmt = t.total>0 ? (t.byRegion[r.id]/t.total)*V : 0;
+      var need = Math.max(0, num(state.target[r.id])/100*future - curAmt);
+      if(need>0.5){ needs.push({r:r, curAmt:curAmt, need:need}); needSum += need; }
+    });
+    if(!needs.length){
+      box.innerHTML = '<p>התיק כבר על היעד. חלק את ההפקדה לפי תמהיל היעד:</p>' + allocationTable(
+        REGIONS.filter(function(r){return num(state.target[r.id])>0;}).map(function(r){
+          return {r:r, amt:D*num(state.target[r.id])/100, after:num(state.target[r.id])};
+        }), D);
+      return;
+    }
+    var rows = needs.map(function(n){
+      var amt = D * n.need/needSum;
+      return {r:n.r, amt:amt, after:(n.curAmt+amt)/future*100};
+    }).sort(function(a,b){return b.amt-a.amt;});
+    box.innerHTML = '<p>חלוקת ההפקדה של <b>'+fmtMoney(D)+'</b> — רק לאזורים שחסרים, בלי למכור כלום:</p>'
+      + allocationTable(rows, D)
+      + '<p class="sub" style="font-size:.88rem;margin-top:8px">אחרי ההפקדה התיק יתקרב ליעד. חזור על זה בכל הפקדה והאיזון קורה מעצמו.</p>';
+  }
+
+  function allocationTable(rows, D){
+    return '<table><thead><tr><th>אזור</th><th>סכום מההפקדה</th><th>משקל אחרי ההפקדה</th></tr></thead><tbody>'
+      + rows.map(function(x){
+          return '<tr><td><span class="dot" style="background:'+x.r.color+';display:inline-block;vertical-align:-2px;margin-inline-end:6px"></span>'+esc(x.r.name)+'</td>'
+            + '<td class="amount num">'+fmtMoney(x.amt)+'</td>'
+            + '<td class="num">'+fmtPct(x.after)+'</td></tr>';
+        }).join("")
+      + '</tbody></table>';
+  }
+
+  function renderTips(t){
+    var tips = [];
+    if(t.total>0 && Math.abs(t.total-100)>=0.05)
+      tips.push("האחזקות מסתכמות ל־"+fmtPct(t.total)+", לא 100%. עדכן אחוזים או לחץ ״נרמל ל־100%״ כדי שהתמונה תהיה מדויקת.");
+    if(state.holdings.length>6)
+      tips.push("יש לך "+state.holdings.length+" אחזקות — זה כבר מתחיל להיות סלט. שאל על כל אחת: מה היא נותנת שהאחרות לא?");
+    if(t.byRegion.world>0 && (t.byRegion.us>0 || t.byRegion.europe>0 || t.byRegion.em>0))
+      tips.push("קרן עולמית כבר כוללת ארה״ב, אירופה ומתפתחים. אחזקות נוספות באזורים האלה הן חשיפה כפולה — לפעמים בכוונה, אבל כדאי שזה יהיה מודע.");
+    if(t.byRegion.israel>25)
+      tips.push("ישראל היא "+fmtPct(t.byRegion.israel)+" מהתיק. זו הטיית בית חזקה לשוק שהוא חלק קטן מהכלכלה העולמית.");
+    if(t.byRegion.us>70)
+      tips.push("ארה״ב היא "+fmtPct(t.byRegion.us)+" מהתיק. ריכוז כזה עבד בעשור האחרון, אבל הוא הימור על מדינה אחת.");
+    if(t.hedgedShare>30)
+      tips.push(fmtPct(t.hedgedShare)+" מהתיק מנוטרל מט״ח. הגידור עולה כסף כל שנה ומבטל את ההגנה שהמטבע הזר נותן אם השקל נחלש.");
+    if(t.avgFee!=null && t.avgFee>0.3)
+      tips.push("דמי הניהול המשוקללים הם "+(Math.round(t.avgFee*100)/100)+"% בשנה. על תיק גדול ולאורך שנים, זה סכום משמעותי — בדוק אם יש חלופה זולה לאותה חשיפה.");
+    var biggestGap=null, gapV=0;
+    REGIONS.forEach(function(r){ var g=num(state.target[r.id])-t.byRegion[r.id]; if(g>gapV){gapV=g; biggestGap=r;} });
+    if(biggestGap && gapV>=3)
+      tips.push("הפער הגדול ביותר מהיעד: "+biggestGap.name+" (חסר "+fmtPct(gapV)+"). כוון לשם את ההפקדות הבאות במקום למכור אחזקות אחרות ולשלם מס.");
+    $("dynamicTips").innerHTML = tips.length
+      ? tips.map(function(x){return '<p class="tip-dynamic">'+esc(x)+'</p>';}).join("")
+      : '<p class="tip-dynamic">התיק נראה מאוזן מול היעד. המשך להפקיד לפי התמהיל ולבדוק פעם ברבעון, לא כל יום.</p>';
+  }
+
+  function renderAll(keepHoldingsDom){
+    var t = totals();
+    renderDonut(t); renderLegend(t); renderStats(t);
+    if(!keepHoldingsDom) renderHoldings();
+    renderModels(); renderTarget(); renderGaps(t); renderPlanner(t); renderTips(t);
+    save();
+  }
+
+  /* ---------- Events ---------- */
+  $("quickAdd").innerHTML = QUICK_ADD.map(function(q,i){
+    return '<button type="button" class="chip" data-quick="'+i+'">'+esc(q.label)+'</button>';
+  }).join("");
+
+  $("quickAdd").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-quick]"); if(!btn) return;
+    var q = QUICK_ADD[+btn.getAttribute("data-quick")];
+    state.isExample = false;
+    state.holdings.push({name:q.name, region:q.region, pct:0, fee:q.fee, hedged:"no"});
+    renderAll();
+  });
+
+  $("addHoldingBtn").addEventListener("click", function(){
+    state.isExample = false;
+    state.holdings.push({name:"", region:"world", pct:0, fee:"", hedged:"no"});
+    renderAll();
+    var inputs = document.querySelectorAll('#holdingsList [data-f="name"]');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  });
+
+  $("holdingsList").addEventListener("input", function(e){
+    var wrap = e.target.closest(".holding"); if(!wrap) return;
+    var i = +wrap.getAttribute("data-i"), f = e.target.getAttribute("data-f"), h = state.holdings[i];
+    if(!h || !f) return;
+    state.isExample = false;
+    if(f==="name") h.name = e.target.value;
+    else if(f==="region") h.region = e.target.value;
+    else if(f==="hedged") h.hedged = e.target.value;
+    else if(f==="fee") h.fee = e.target.value==="" ? "" : num(e.target.value);
+    else if(f==="pct" || f==="range"){
+      h.pct = num(e.target.value);
+      var pctInput = wrap.querySelector('[data-f="pct"]'), range = wrap.querySelector('[data-f="range"]');
+      if(f==="range" && pctInput) pctInput.value = h.pct;
+      if(f==="pct" && range) range.value = Math.min(h.pct,100);
+    }
+    renderAll(true); // keep DOM so typing/slider drag isn't interrupted
+  });
+
+  $("holdingsList").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-del]"); if(!btn) return;
+    state.holdings.splice(+btn.getAttribute("data-del"),1);
+    state.isExample = false;
+    renderAll();
+  });
+
+  $("normalizeBtn").addEventListener("click", function(){
+    var t = totals(); if(t.total<=0) return;
+    state.holdings.forEach(function(h){ h.pct = Math.round(h.pct/t.total*1000)/10; });
+    // fix rounding drift on the largest holding
+    var drift = Math.round((100 - totals().total)*10)/10;
+    if(drift!==0 && state.holdings.length){
+      var big = state.holdings.reduce(function(a,b){return b.pct>a.pct?b:a;});
+      big.pct = Math.round((big.pct+drift)*10)/10;
+    }
+    state.isExample = false;
+    renderAll();
+  });
+
+  $("clearExampleBtn").addEventListener("click", function(){
+    state.holdings = []; state.isExample = false; renderAll();
+  });
+
+  $("models").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-model]"); if(!btn) return;
+    var m = MODELS.filter(function(x){return x.id===btn.getAttribute("data-model");})[0];
+    if(!m) return;
+    state.modelId = m.id;
+    state.target = emptyTarget();
+    Object.keys(m.target).forEach(function(k){ state.target[k] = m.target[k]; });
+    renderAll(true);
+  });
+
+  $("targetGrid").addEventListener("input", function(e){
+    var id = e.target.getAttribute("data-target"); if(!id) return;
+    state.target[id] = num(e.target.value);
+    state.modelId = "custom";
+    var t = totals();
+    renderModels(); renderGaps(t); renderPlanner(t); renderTips(t);
+    var tt = targetTotal();
+    $("targetTotal").textContent = fmtPct(tt);
+    $("targetStatus").innerHTML = Math.abs(tt-100)<0.05 ? '<span class="status-ok">✓</span>'
+      : '<span class="status-bad">צריך להגיע ל־100%</span>';
+    save();
+  });
+
+  $("portfolioValue").addEventListener("input", function(e){
+    state.portfolioValue = e.target.value; renderPlanner(totals()); save();
+  });
+  $("depositAmount").addEventListener("input", function(e){
+    state.depositAmount = e.target.value; renderPlanner(totals()); save();
+  });
+
+  /* ---------- Download standalone ---------- */
+  function downloadStandalone(){
+    var embedded = $("embedded-state");
+    var prevEmbedded = embedded.textContent;
+    // Escape <, >, & and line separators so a holding name can never break
+    // out of the JSON script block in the downloaded file.
+    embedded.textContent = JSON.stringify(state)
+      .replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026")
+      .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    document.documentElement.setAttribute("data-standalone","1");
+    var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+    document.documentElement.removeAttribute("data-standalone");
+    embedded.textContent = prevEmbedded;
+    var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "חלוקת-תיק-השקעות.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  $("downloadBtn").addEventListener("click", downloadStandalone);
+  $("downloadBtn2").addEventListener("click", downloadStandalone);
+  $("shareHintBtn").addEventListener("click", function(){
+    $("installSteps").scrollIntoView({behavior:"smooth", block:"center"});
+  });
+
+  /* ---------- Backup ---------- */
+  $("exportBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "גיבוי-חלוקת-תיק.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  });
+  $("importFile").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0]; if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var s = JSON.parse(String(reader.result));
+        if(!s || !s.holdings) throw new Error("bad file");
+        state = normalizeState(s);
+        $("portfolioValue").value = state.portfolioValue;
+        $("depositAmount").value = state.depositAmount;
+        renderAll();
+      }catch(err){
+        $("dataNote").textContent = "הקובץ לא נקרא — ודא שזה קובץ גיבוי שיוצא מהאפליקציה הזו.";
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+  var resetArmed = false, resetTimer = null;
+  $("resetBtn").addEventListener("click", function(){
+    if(!resetArmed){
+      resetArmed = true;
+      $("resetBtn").textContent = "בטוח? לחץ שוב לאיפוס";
+      resetTimer = setTimeout(function(){
+        resetArmed = false; $("resetBtn").textContent = "אפס הכול";
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer); resetArmed = false;
+    $("resetBtn").textContent = "אפס הכול";
+    state = exampleState(); state.holdings = []; state.isExample = false;
+    $("portfolioValue").value = ""; $("depositAmount").value = "";
+    renderAll();
+  });
+
+  /* ---------- Standalone mode adjustments ---------- */
+  if(STANDALONE){
+    $("heroSub").textContent = "אפליקציה אישית למסך הבית. הנתונים נשמרים רק בטלפון שלך, אוטומטית בכל שינוי.";
+    $("downloadBtn").style.display = "none";
+    $("downloadBtn2").style.display = "none";
+    $("heroNote").textContent = "חשוב: קודם מוסיפים למסך הבית ופותחים מהאייקון, ורק אז מזינים או מייבאים גיבוי.";
+    $("dataNote").textContent = "הנתונים נשמרים במכשיר הזה בלבד, אוטומטית בכל שינוי. מומלץ מדי פעם לגבות לקובץ.";
+  }
+
+  $("portfolioValue").value = state.portfolioValue;
+  $("depositAmount").value = state.depositAmount;
+  renderAll();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+</script>
+</body>
+</html>
