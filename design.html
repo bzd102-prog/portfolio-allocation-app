@@ -40,6 +40,8 @@ h1{font-size:20px;margin:0}.sub{color:#8b95a7;font-size:13px}
 <label class="meta">שנים</label><input id="pYears" type="number" value="20" style="width:100%;padding:14px;margin:6px 0 12px;border-radius:12px;border:1px solid #232f47;background:#0d1422;color:#fff">
 <button onclick="calcPlan()" style="width:100%;background:#d4af37;border:0;border-radius:14px;padding:16px;font-weight:800">חשב</button><div id="planOut" style="margin-top:14px"></div></div>
 <div class="card" id="indices"><h2 style="margin:0 0 6px">מדדים</h2><div class="sub">המדדים המרכזיים בעולם</div><div id="idxList"></div></div>
+<div class="card" id="stock"><button onclick="showTab('screener')" style="background:none;border:0;color:#d4af37;font-size:16px">← חזרה לחיפוש</button><h2 id="stockName" style="margin:10px 0"></h2><div id="stockChart"></div><div id="stockData"></div>
+<h3>ניתוח פונדמנטלי מהיר</h3><div class="sub" style="line-height:1.8">בדוק: צמיחת הכנסות, שולי רווח, ROE ו-ROIC, חוב מול EBITDA, תזרים חופשי, ומחיר מול רווחים. אם כולם חזקים והמחיר סביר, זו מועמדת למחקר עמוק.</div></div>
 <nav style="position:fixed;bottom:0;right:0;left:0;background:#0d1422;border-top:1px solid #232f47;display:flex;justify-content:space-around;padding:12px 4px 20px;z-index:9;overflow-x:auto">
 <button onclick="showTab('home')" style="background:none;border:0;color:#d4af37;font-weight:700">התיק</button>
 <button onclick="showTab('screener')" style="background:none;border:0;color:#aeb8c8">חיפוש</button>
@@ -87,12 +89,12 @@ async function runScreen(){
  try{
   var r=await fetch("https://scanner.tradingview.com/america/scan",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({columns:["name","close","price_earnings_ttm","return_on_equity","dividend_yield_recent"],filter:filters,sort:{sortBy:"market_cap_basic",sortOrder:"desc"},range:[0,30]})});
   var j=await r.json();
-  out.innerHTML='<div class="sub">נמצאו '+j.totalCount+' מניות, מציג 30 הגדולות</div>'+j.data.map(function(x){var d=x.d;return '<div class="row"><div><div class="name">'+d[0]+'</div><div class="meta">P/E '+(d[2]?d[2].toFixed(1):"-")+' · ROE '+(d[3]?d[3].toFixed(1)+"%":"-")+(d[4]?' · דיבידנד '+d[4].toFixed(1)+"%":"")+'</div></div><div class="pct">$'+d[1].toFixed(2)+'</div></div>'}).join("");
+  out.innerHTML='<div class="sub">נמצאו '+j.totalCount+' מניות, מציג 30 הגדולות</div>'+j.data.map(function(x){var d=x.d;return '<div class="row" onclick="openStock(\''+d[0]+'\')" style="cursor:pointer"><div><div class="name">'+d[0]+'</div><div class="meta">P/E '+(d[2]?d[2].toFixed(1):"-")+' · ROE '+(d[3]?d[3].toFixed(1)+"%":"-")+(d[4]?' · דיבידנד '+d[4].toFixed(1)+"%":"")+'</div></div><div class="pct">$'+d[1].toFixed(2)+'</div></div>'}).join("");
  }catch(e){out.innerHTML='<div class="sub">החיפוש נכשל, נסה שוב</div>'}
 }
 function showTab(id){
  var secs={home:[],fundamental:["fundamental"],ratios:["ratios"],screener:["screener"],watch:["watch"],statements:["statements"]};
- var all=["fundamental","ratios","screener","watch","statements","planning","indices"];
+ var all=["stock","fundamental","ratios","screener","watch","statements","planning","indices"];
  var cards=document.querySelectorAll(".card");
  if(id==="home"){cards.forEach(function(c){if(!all.includes(c.id))c.style.display="";else c.style.display="none"});}
  else{cards.forEach(function(c){c.style.display=(c.id===id)?"":"none"});}
@@ -103,4 +105,16 @@ function calcPlan(){var goal=+document.getElementById("pGoal").value,dep=+docume
 var idx=[["S&P 500","^GSPC"],["נסד״ק 100","^NDX"],["דאו ג׳ונס","^DJI"],["VIX מדד הפחד","^VIX"],["ת״א 125","^TA125.TA"],["MSCI עולמי","URTH"]];
 async function loadIdx(){var out=[];for(var i=0;i<idx.length;i++){try{var r=await fetch("https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(idx[i][1])+"?range=1d&interval=5m");var j=await r.json();var m=j.chart.result[0].meta;var chg=(m.regularMarketPrice/(m.chartPreviousClose||m.previousClose)-1)*100;out.push('<div class="row"><div class="name">'+idx[i][0]+'</div><div class="pct" style="color:'+(chg>=0?"#4ade80":"#f87171")+'">'+m.regularMarketPrice.toLocaleString("he-IL",{maximumFractionDigits:1})+' ('+(chg>=0?"+":"")+chg.toFixed(2)+'%)</div></div>')}catch(e){out.push('<div class="row"><div class="name">'+idx[i][0]+'</div><div class="meta">לא נטען</div></div>')}}document.getElementById("idxList").innerHTML=out.join("")}
 loadIdx();
+async function openStock(sym){
+ showTab("stock"); document.getElementById("stockName").textContent=sym;
+ document.getElementById("stockChart").innerHTML='<div class="tradingview-widget-container"><div id="tvchart"></div></div>';
+ var sc=document.createElement("script"); sc.src="https://s3.tradingview.com/tv.js"; sc.onload=function(){new TradingView.widget({container_id:"tvchart",symbol:sym,interval:"D",theme:"dark",style:"1",locale:"en",width:"100%",height:380,hide_top_toolbar:true});}; document.body.appendChild(sc);
+ var cols=["close","change","market_cap_basic","price_earnings_ttm","price_book_fq","return_on_equity","return_on_assets","gross_margin","net_margin","debt_to_equity","dividend_yield_recent","total_revenue_yoy_growth_ttm","beta_1_year"];
+ var labels=["מחיר","שינוי היום %","שווי שוק","מכפיל רווח","מכפיל הון","ROE %","ROA %","שולי גולמי %","שולי נקי %","חוב/הון","דיבידנד %","צמיחת הכנסות %","בטא"];
+ try{
+  var r=await fetch("https://scanner.tradingview.com/america/scan",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({columns:cols,filter:[{left:"name",operation:"equal",right:sym}],range:[0,1]})});
+  var j=await r.json(); var d=j.data[0].d;
+  document.getElementById("stockData").innerHTML=labels.map(function(l,i){var v=d[i];return '<div class="row"><div class="name">'+l+'</div><div class="pct">'+(v===null?"-":(Math.abs(v)>1e9?"$"+(v/1e9).toFixed(1)+"B":v.toFixed(2)))+'</div></div>'}).join("");
+ }catch(e){document.getElementById("stockData").innerHTML='<div class="sub">לא נטענו נתונים</div>'}
+}
 </script></body></html>
