@@ -331,7 +331,7 @@
     {label:"+ אג״ח / מזומן", name:"אג״ח ומזומן", region:"bonds", fee:""}
   ];
 
-  var STANDALONE = document.documentElement.getAttribute("data-standalone")==="1" || location.protocol==="file:";
+  var STANDALONE = document.documentElement.getAttribute("data-standalone")==="1" || location.protocol==="file:" || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone===true;
   var STORAGE_KEY = "tik-allocation-v1";
 
   function exampleState(){
@@ -351,13 +351,29 @@
   function emptyTarget(){ var t={}; REGIONS.forEach(function(r){t[r.id]=0;}); return t; }
 
   function loadState(){
+    // 0) Personal import link: data in URL fragment, stays on device
+    try{
+      var m = location.hash.match(/data=([A-Za-z0-9_-]+)/);
+      if(m){
+        var b64 = m[1].replace(/-/g,"+").replace(/_/g,"/");
+        while(b64.length % 4) b64 += "=";
+        var json = decodeURIComponent(escape(atob(b64)));
+        var hs = JSON.parse(json);
+        if(hs && hs.holdings){
+          var st = normalizeState(hs);
+          try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }catch(e){}
+          history.replaceState(null,"",location.pathname+location.search);
+          return st;
+        }
+      }
+    }catch(e){}
     // 1) State embedded by the download (what the user typed before downloading)
     try{
       var embedded = document.getElementById("embedded-state").textContent.trim();
       if(embedded){ var s = JSON.parse(embedded); if(s && s.holdings) return normalizeState(s); }
     }catch(e){}
     // 2) On the phone (standalone file): what was saved on this device
-    if(STANDALONE){
+    if(true){
       try{
         var raw = localStorage.getItem(STORAGE_KEY);
         if(raw){ var s2 = JSON.parse(raw); if(s2 && s2.holdings) return normalizeState(s2); }
@@ -390,7 +406,7 @@
   var state = loadState();
 
   function save(){
-    if(!STANDALONE) return; // hosted preview keeps edits in memory only
+    
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
   }
 
